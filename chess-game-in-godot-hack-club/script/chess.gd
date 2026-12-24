@@ -2,7 +2,10 @@ extends Sprite2D
 
 
 const BOARD_SIZE = 8
-const CELL_WITDH = 18
+const CELL_WIDTH = 18
+
+const TEXTURE_HOLDER = preload("uid://rdwv1x3dht1y")
+const PIECE_MOVE = preload("uid://bnvoihkcvc0h2")
 
 
 const BLACK_BISHOP = preload("uid://cw266vtl452p7")
@@ -27,50 +30,94 @@ const TURN_WHITE = preload("uid://b3csmyo22xx56")
 @onready var turn: Sprite2D = $turn
 
 
-#variable
-var board : Array
-var white : bool
-var stats : bool
-var moves = []
-var selected_piece :Vector2
+var board: Array = []
+var white: bool = true
+var state: bool = false 
+var moves: Array = []
+var selected_piece: Vector2 = Vector2.ZERO
 
 
-
-func _ready():
-	
+func _ready() -> void:
 	board.append([4, 2, 3, 5, 6, 3, 2, 4])
 	board.append([1, 1, 1, 1, 1, 1, 1, 1])
-	board.append([0, 0, 0, 0, 0, 0, 0, 0])
-	board.append([0, 0, 0, 0, 0, 0, 0, 0])
-	board.append([0, 0, 0, 0, 0, 0, 0, 0])
-	board.append([0, 0, 0, 0, 0, 0, 0, 0])
+	for _i in range(4):
+		board.append([0, 0, 0, 0, 0, 0, 0, 0])
 	board.append([-1, -1, -1, -1, -1, -1, -1, -1])
 	board.append([-4, -2, -3, -5, -6, -3, -2, -4])
-	display_board() 
+
+	display_board()
+
 
 func display_board() -> void:
-	for child in pieces.get_children():
-		child.queue_free()
-
-	for i in BOARD_SIZE:
-		for j in BOARD_SIZE:
-			var holder = texture_holder.instantiate()
+	for i in range(BOARD_SIZE):
+		for j in range(BOARD_SIZE):
+			var holder := TEXTURE_HOLDER.instantiate()
 			pieces.add_child(holder)
 			holder.global_position = Vector2(
 				j * CELL_WIDTH + CELL_WIDTH / 2.0,
 				-i * CELL_WIDTH - CELL_WIDTH / 2.0
 			)
+
 			match board[i][j]:
-				-6: holder.texture = black_king
-				-5: holder.texture = black_queen
-				-4: holder.texture = black_rook
-				-3: holder.texture = black_bishop
-				-2: holder.texture = black_knight
-				-1: holder.texture = black_pawn
-				0:  holder.texture = null
-				1:  holder.texture = white_pawn
-				2:  holder.texture = white_knight
-				3:  holder.texture = white_bishop
-				4:  holder.texture = white_rook
-				5:  holder.texture = white_queen
-				6:  holder.texture = white_king
+				-6: holder.texture = BLACK_KING
+				-5: holder.texture = BLACK_QUEEN
+				-4: holder.texture = BLACK_ROOK
+				-3: holder.texture = BLACK_BISHOP
+				-2: holder.texture = BLACK_KNIGHT
+				-1: holder.texture = BLACK_PAWN
+				0: holder.texture = null
+				1: holder.texture = WHITE_PAWN
+				2: holder.texture = WHITE_KNIGHT
+				3: holder.texture = WHITE_BISHOP
+				4: holder.texture = WHITE_ROOK
+				5: holder.texture = WHITE_QUEEN
+				6: holder.texture = WHITE_KING
+
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.pressed:
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if is_mouse_out():
+				return
+
+			var mouse_pos := get_global_mouse_position()
+			var var1 := int(snapped(mouse_pos.x, CELL_WIDTH) / CELL_WIDTH)
+			var var2 := int(abs(snapped(mouse_pos.y, CELL_WIDTH) / CELL_WIDTH))
+
+			if not state:
+				var piece_value: int = board[var2][var1]
+				if (white and piece_value > 0) or (not white and piece_value < 0):
+					selected_piece = Vector2(var2, var1)
+					state = true
+					show_options()
+
+
+func is_mouse_out() -> bool:
+	var pos := get_global_mouse_position()
+	var max_bound := BOARD_SIZE * CELL_WIDTH
+	if pos.x < 0 or pos.x > max_bound or pos.y > 0 or pos.y < -max_bound:
+		return true
+	return false
+
+
+func show_options() -> void:
+	moves = get_moves(selected_piece)
+	if moves.is_empty():
+		state = false
+		return
+	show_dots()
+
+
+func show_dots() -> void:
+	for move in moves:
+		var holder := TEXTURE_HOLDER.instantiate()
+		dots.add_child(holder)
+		holder.texture = PIECE_MOVE
+		holder.global_position = Vector2(
+			move.y * CELL_WIDTH + CELL_WIDTH / 2.0,
+			-move.x * CELL_WIDTH - CELL_WIDTH / 2.0
+		)
+
+
+func get_moves(_piece_coords: Vector2) -> Array:
+	return []
