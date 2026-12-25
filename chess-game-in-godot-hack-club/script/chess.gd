@@ -45,7 +45,13 @@ func _ready() -> void:
 	board.append([-1, -1, -1, -1, -1, -1, -1, -1])
 	board.append([-4, -2, -3, -5, -6, -3, -2, -4])
 
+	print("BOARD STARTED")
+	print("Board rows: ", board.size())
+	print("Pieces node: ", pieces)
+
 	display_board()
+
+	print("Children created: ", pieces.get_child_count())
 
 
 func display_board() -> void:
@@ -53,10 +59,14 @@ func display_board() -> void:
 		for j in range(BOARD_SIZE):
 			var holder := TEXTURE_HOLDER.instantiate()
 			pieces.add_child(holder)
-			holder.global_position = Vector2(
+			holder.position = Vector2(
 				j * CELL_WIDTH + CELL_WIDTH / 2.0,
 				-i * CELL_WIDTH - CELL_WIDTH / 2.0
 			)
+			print(
+	"Position: ", holder.global_position,
+	" | Texture: ", holder.texture
+)
 
 			match board[i][j]:
 				-6: holder.texture = BLACK_KING
@@ -120,4 +130,50 @@ func show_dots() -> void:
 
 
 func get_moves(_piece_coords: Vector2) -> Array:
-	return []
+	match abs(board[selected_piece.x][selected_piece.y]):
+		1:
+			print("pawn")
+		2:
+			print("knight")
+		3:
+			print("bishop")
+		4:
+			print("rook")
+		5:
+			print("queen")
+		6:
+			print("king")
+	return[]
+	
+func get_rook_moves():
+	var _moves = []
+	var direction = [Vector2(0,1),Vector2(0,-1),Vector2(1,0),Vector2(-1,0)]
+	
+	for i in direction:
+		var pos = selected_piece
+		pos += 1
+		
+		while is_valid_position(pos):
+			if is_empty(pos):
+				_moves. append (pos)
+			elif is_empty(pos):
+				_moves. append (pos)
+				break
+			else: break
+			
+			pos += i
+	return _moves
+	
+func is_valid_position(pos : Vector2):
+	if pos.x >= 0 && pos.x < BOARD_SIZE && pos.y >= 0 && pos.y < BOARD_SIZE: return true
+	return false
+	
+	
+	
+func is_empty(pos : Vector2):
+	if board[pos.x][pos.y] == 0 : return true
+	return false
+
+func is_enemy(pos : Vector2):
+	if white && board[pos.x][pos.y] < 0 || !white && board[pos.x][pos.y] > 0 : return true
+	return false
