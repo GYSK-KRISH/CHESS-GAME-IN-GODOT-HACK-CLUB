@@ -39,7 +39,7 @@ var selected_piece: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	board.append([4, 2, 3, 5, 6, 3, 2, 4])
-	board.append([1, 1, 1, 1, 1, 1, 1, 1])
+	board.append([0, 0, 1, 1, 1, 1, 1, 0])
 	for _i in range(4):
 		board.append([0, 0, 0, 0, 0, 0, 0, 0])
 	board.append([-1, -1, -1, -1, -1, -1, -1, -1])
@@ -53,20 +53,16 @@ func _ready() -> void:
 
 	print("Children created: ", pieces.get_child_count())
 
-
 func display_board() -> void:
 	for i in range(BOARD_SIZE):
 		for j in range(BOARD_SIZE):
-			var holder := TEXTURE_HOLDER.instantiate()
+			var holder = TEXTURE_HOLDER.instantiate()
 			pieces.add_child(holder)
+
 			holder.position = Vector2(
-				j * CELL_WIDTH + CELL_WIDTH / 2.0,
-				-i * CELL_WIDTH - CELL_WIDTH / 2.0
+				-BOARD_SIZE * CELL_WIDTH / 2.0 + j * CELL_WIDTH + CELL_WIDTH / 2.0,
+				BOARD_SIZE * CELL_WIDTH / 2.0 - i * CELL_WIDTH - CELL_WIDTH / 2.0
 			)
-			print(
-	"Position: ", holder.global_position,
-	" | Texture: ", holder.texture
-)
 
 			match board[i][j]:
 				-6: holder.texture = BLACK_KING
@@ -82,6 +78,17 @@ func display_board() -> void:
 				4: holder.texture = WHITE_ROOK
 				5: holder.texture = WHITE_QUEEN
 				6: holder.texture = WHITE_KING
+				
+	var camera = get_viewport().get_camera_2d()
+
+	if camera != null:
+		print("Camera position: ", camera.global_position)
+	else:
+		print("No active Camera2D found!")
+
+	print("Board position: ", global_position)
+	print("Pieces visible: ", pieces.visible)
+	print("Pieces count: ", pieces.get_child_count())
 
 
 func _input(event: InputEvent) -> void:
@@ -103,9 +110,12 @@ func _input(event: InputEvent) -> void:
 
 
 func is_mouse_out() -> bool:
-	var pos := get_global_mouse_position()
-	var max_bound := BOARD_SIZE * CELL_WIDTH
-	if pos.x < 0 or pos.x > max_bound or pos.y > 0 or pos.y < -max_bound:
+	var pos = to_local(get_global_mouse_position())
+	var half_size = BOARD_SIZE * CELL_WIDTH / 2.0
+	if pos.x < -half_size or pos.x >= half_size:
+		return true
+
+	if pos.y > half_size or pos.y <= -half_size:
 		return true
 	return false
 
@@ -124,13 +134,13 @@ func show_dots() -> void:
 		dots.add_child(holder)
 		holder.texture = PIECE_MOVE
 		holder.global_position = Vector2(
-			move.y * CELL_WIDTH + CELL_WIDTH / 2.0,
-			-move.x * CELL_WIDTH - CELL_WIDTH / 2.0
-		)
+			-BOARD_SIZE * CELL_WIDTH / 2.0 + move.y * CELL_WIDTH + CELL_WIDTH / 2.0,
+			BOARD_SIZE * CELL_WIDTH / 2.0 - move.x * CELL_WIDTH - CELL_WIDTH / 2.0
+			)
 
 
-func get_moves(_piece_coords: Vector2) -> Array:
-	match abs(board[selected_piece.x][selected_piece.y]):
+func get_moves(piece_coords: Vector2) -> Array:
+	match abs(board[int(piece_coords.x)][int(piece_coords.y)]):
 		1:
 			print("pawn")
 		2:
@@ -138,42 +148,49 @@ func get_moves(_piece_coords: Vector2) -> Array:
 		3:
 			print("bishop")
 		4:
-			print("rook")
+			return get_rook_moves()
 		5:
 			print("queen")
 		6:
 			print("king")
-	return[]
+
+	return []
+
+func get_rook_moves() -> Array:
+	var _moves: Array = []
+	var directions = [Vector2(0, 1),Vector2(0, -1),Vector2(1, 0),Vector2(-1, 0)]
 	
-func get_rook_moves():
-	var _moves = []
-	var direction = [Vector2(0,1),Vector2(0,-1),Vector2(1,0),Vector2(-1,0)]
-	
-	for i in direction:
-		var pos = selected_piece
-		pos += 1
-		
+	for direction in directions:
+		var pos = selected_piece + direction
+
 		while is_valid_position(pos):
 			if is_empty(pos):
-				_moves. append (pos)
-			elif is_empty(pos):
-				_moves. append (pos)
+				_moves.append(pos)
+			elif is_enemy(pos):
+				_moves.append(pos)
 				break
-			else: break
-			
-			pos += i
-	return _moves
-	
-func is_valid_position(pos : Vector2):
-	if pos.x >= 0 && pos.x < BOARD_SIZE && pos.y >= 0 && pos.y < BOARD_SIZE: return true
-	return false
-	
-	
-	
-func is_empty(pos : Vector2):
-	if board[pos.x][pos.y] == 0 : return true
-	return false
+			else:
+				break
+				
+			pos += direction
 
-func is_enemy(pos : Vector2):
-	if white && board[pos.x][pos.y] < 0 || !white && board[pos.x][pos.y] > 0 : return true
-	return false
+	return _moves
+
+	
+func is_valid_position(pos: Vector2) -> bool:
+	return (
+		pos.x >= 0 and pos.x < BOARD_SIZE
+		and pos.y >= 0 and pos.y < BOARD_SIZE
+	)
+
+
+func is_empty(pos: Vector2) -> bool:
+	return board[int(pos.x)][int(pos.y)] == 0
+
+func is_enemy(pos: Vector2) -> bool:
+	var piece = board[int(pos.x)][int(pos.y)]
+	
+	return (
+		white and piece < 0
+		or not white and piece > 0
+	)

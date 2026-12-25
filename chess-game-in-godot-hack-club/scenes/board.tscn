@@ -4,9 +4,8 @@
 [ext_resource type="Script" uid="uid://hnvdmjh6nfgc" path="res://script/chess.gd" id="2_nglv8"]
 
 [node name="board" type="Sprite2D" unique_id=334916112]
-position = Vector2(0, -144)
+position = Vector2(72, 72)
 texture = ExtResource("1_tx6nw")
-centered = false
 script = ExtResource("2_nglv8")
 
 [node name="pieces" type="Node2D" parent="." unique_id=1412653635]

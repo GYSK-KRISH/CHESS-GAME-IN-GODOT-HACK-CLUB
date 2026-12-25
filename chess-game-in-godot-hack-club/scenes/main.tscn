@@ -5,6 +5,8 @@
 [node name="main" type="Node2D" unique_id=200747228]
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1329293385]
+position = Vector2(64, 72)
+zoom = Vector2(4, 4)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=585700644]
 
