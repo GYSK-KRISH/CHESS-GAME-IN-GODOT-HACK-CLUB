@@ -11,15 +11,15 @@ texture = ExtResource("1_0wfyh")
 [node name="Panel" type="Panel" parent="." unique_id=1434841372]
 modulate = Color(0.3779188, 0.37791887, 0.37791884, 1)
 self_modulate = Color(0.641934, 0.641934, 0.641934, 1)
-offset_left = -96.0
-offset_top = -16.0
-offset_right = 220.85184
-offset_bottom = 161.0
+offset_left = -128.0
+offset_top = -40.0
+offset_right = 256.0
+offset_bottom = 184.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_3syl4")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1329293385]
 position = Vector2(64, 72)
-zoom = Vector2(4, 4)
+zoom = Vector2(3, 3)
 
 [node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=585700644]
 

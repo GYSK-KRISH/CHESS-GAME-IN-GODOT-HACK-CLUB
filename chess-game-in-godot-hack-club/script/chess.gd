@@ -54,6 +54,9 @@ func _ready() -> void:
 	print("Children created: ", pieces.get_child_count())
 
 func display_board() -> void:
+	for child in pieces.get_children():
+		child.queue_free()
+		
 	for i in range(BOARD_SIZE):
 		for j in range(BOARD_SIZE):
 			var holder = TEXTURE_HOLDER.instantiate()
@@ -79,17 +82,11 @@ func display_board() -> void:
 				5: holder.texture = WHITE_QUEEN
 				6: holder.texture = WHITE_KING
 				
-	var camera = get_viewport().get_camera_2d()
-
-	if camera != null:
-		print("Camera position: ", camera.global_position)
-	else:
-		print("No active Camera2D found!")
-
-	print("Board position: ", global_position)
-	print("Pieces visible: ", pieces.visible)
-	print("Pieces count: ", pieces.get_child_count())
-
+	if white: 
+		turn.texture =TURN_WHITE
+	else :
+		turn.texture = TURN_BLACK
+		
 
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.pressed:
@@ -110,6 +107,9 @@ func _input(event: InputEvent) -> void:
 					selected_piece = Vector2(var2, var1)
 					state = true
 					show_options()
+			else:
+				set_move(var2,var1)
+		
 
 
 func is_mouse_out() -> bool:
@@ -143,7 +143,23 @@ func show_dots() -> void:
 			-BOARD_SIZE * CELL_WIDTH / 2.0 + move.y * CELL_WIDTH + CELL_WIDTH / 2.0,
 			BOARD_SIZE * CELL_WIDTH / 2.0 - move.x * CELL_WIDTH - CELL_WIDTH / 2.0
 			)
+func delete_dots():
+	for child in dots.get_children():
+		child.queue_free()
 
+
+func  set_move(var2, var1):
+	for i in moves:
+		if i.x == var2 && i.y == var1:
+			board[var2][var1] = board[selected_piece.x][selected_piece.y]
+			board[selected_piece.x][selected_piece.y] = 0 
+			white = !white
+			
+			display_board()
+			break
+	delete_dots()
+	state = false
+			
 
 func get_moves(piece_coords: Vector2) -> Array:
 	match abs(board[int(piece_coords.x)][int(piece_coords.y)]):
@@ -204,7 +220,8 @@ func get_bishop_moves() -> Array:
 	
 func get_queen_moves() -> Array:
 	var _moves: Array = []
-	var directions = [Vector2(0, 1),Vector2(0, -1),Vector2(1, 0),Vector2(-1, 0),Vector2(1, 1),Vector2(1, -1),Vector2(1, -1),Vector2(-1, 1)]
+	var directions = [Vector2(0, 1),Vector2(0, -1),Vector2(1, 0),
+	Vector2(-1, 0),Vector2(1, 1),Vector2(1, -1),Vector2(-1, -1),Vector2(-1, 1)]
 	
 	for direction in directions:
 		var pos = selected_piece + direction
@@ -226,7 +243,7 @@ func get_queen_moves() -> Array:
 func get_king_moves() -> Array:
 	var _moves: Array = []
 	var directions = [Vector2(0, 1),Vector2(0, -1),Vector2(1, 0),Vector2(-1, 0),
-	Vector2(1, 1),Vector2(1, -1),Vector2(-1, 1),Vector2(-1, 1)]
+	Vector2(1, 1),Vector2(1, -1),Vector2(-1, 1),Vector2(-1, -1)]
 	
 	for direction in directions:
 		var pos = selected_piece + direction
@@ -241,8 +258,8 @@ func get_king_moves() -> Array:
 	
 func get_knight_moves() -> Array:
 	var _moves: Array = []
-	var directions = [Vector2(2, 1),Vector2(2, -1),Vector2(2, 0),Vector2(-2, 0),
-	Vector2(1, 2),Vector2(1, -2),Vector2(2, -1),Vector2(-1, 2)]
+	var directions = [Vector2(2, 1),Vector2(2, -1),Vector2(2, 1),Vector2(-2, -1),
+	Vector2(1, 2),Vector2(1, -2),Vector2(2, -1),Vector2(-1,-2)]
 	
 	for direction in directions:
 		var pos = selected_piece + direction
@@ -258,33 +275,44 @@ func get_knight_moves() -> Array:
 func get_pawn_moves():
 	var _moves =[]
 	var direction
-	var is_first_move = false
+	#var is_first_move = false
 	
 	if white: direction = Vector2(1,0)
 	else : direction = Vector2(-1,0)
 	
-	if white && selected_piece.x == 1 || !white && selected_piece.x == 6 :
-		is_first_move = true
+	
+	#if white && selected_piece.x == 1 || !white && selected_piece.x == 6 :
+		#is_first_move = true
 		
-		var pos = selected_piece + direction
-		if is_empty(pos): 
-			_moves.append(pos)
+	var pos = selected_piece + direction
+		#if is_empty(pos): 
+			#_moves.append(pos)
 		 
-		pos = selected_piece + Vector2(direction.x , 1)
-		if is_valid_position(pos):
-			if is_enemy(pos): _moves.append(pos)
+		#pos = selected_piece + Vector2(direction.x , 1)
+	if is_valid_position(pos) and is_empty:
+			_moves.append(pos)
 			
-		pos = selected_piece + Vector2(direction.x, -1)
-		if is_valid_position(pos):
-			if is_enemy(pos): _moves.append(pos)
-		
-		pos = selected_piece + direction * 2
-		if is_first_move && is_empty(pos) && is_empty(selected_piece + direction):
+			if (white and selected_piece.x == 1) or (!white and selected_piece.x == 6):
+				var pos2 = selected_piece + direction * 2
+				
+				if is_valid_position(pos2) and is_empty(pos):
+					_moves.append(pos2)
+					
+					
+	pos = selected_piece + Vector2(direction.x, 1)
+	if is_valid_position(pos) and is_enemy(pos):
 			_moves.append(pos)
 		
-		return  _moves
+	pos = selected_piece + Vector2(direction.x, -1)
+	if is_valid_position(pos) and is_enemy(pos):
+			_moves.append(pos)
 	
+		#if is_first_move && is_empty(pos) && is_empty(selected_piece + direction):
+			#_moves.append(pos)
+		
+	return  _moves
 	
+
 	
 func is_valid_position(pos: Vector2) -> bool:
 	return (

@@ -13,3 +13,6 @@ script = ExtResource("2_nglv8")
 [node name="dots" type="Node2D" parent="." unique_id=719265526]
 
 [node name="turn" type="Sprite2D" parent="." unique_id=527898821]
+modulate = Color(1, 1, 1, 0.5882353)
+self_modulate = Color(1, 1, 1, 0.40392157)
+z_index = -17
