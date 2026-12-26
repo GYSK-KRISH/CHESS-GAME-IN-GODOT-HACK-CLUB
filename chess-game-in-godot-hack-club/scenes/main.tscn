@@ -1,8 +1,21 @@
 [gd_scene format=3 uid="uid://paakpg4wg6l3"]
 
+[ext_resource type="Texture2D" uid="uid://c7w0bvc1qwn4d" path="res://assets/windrise-background.png" id="1_0wfyh"]
 [ext_resource type="PackedScene" uid="uid://bp87oc3c2fgql" path="res://scenes/board.tscn" id="1_o5qli"]
 
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3syl4"]
+texture = ExtResource("1_0wfyh")
+
 [node name="main" type="Node2D" unique_id=200747228]
+
+[node name="Panel" type="Panel" parent="." unique_id=1434841372]
+modulate = Color(0.3779188, 0.37791887, 0.37791884, 1)
+self_modulate = Color(0.641934, 0.641934, 0.641934, 1)
+offset_left = -96.0
+offset_top = -16.0
+offset_right = 220.85184
+offset_bottom = 161.0
+theme_override_styles/panel = SubResource("StyleBoxTexture_3syl4")
 
 [node name="Camera2D" type="Camera2D" parent="." unique_id=1329293385]
 position = Vector2(64, 72)

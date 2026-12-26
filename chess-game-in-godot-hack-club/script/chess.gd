@@ -39,7 +39,7 @@ var selected_piece: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	board.append([4, 2, 3, 5, 6, 3, 2, 4])
-	board.append([0, 0, 1, 1, 1, 1, 1, 0])
+	board.append([0, 0, 0, 0, 0, 0, 0, 0])
 	for _i in range(4):
 		board.append([0, 0, 0, 0, 0, 0, 0, 0])
 	board.append([-1, -1, -1, -1, -1, -1, -1, -1])
@@ -97,10 +97,13 @@ func _input(event: InputEvent) -> void:
 			if is_mouse_out():
 				return
 
-			var mouse_pos := get_global_mouse_position()
-			var var1 := int(snapped(mouse_pos.x, CELL_WIDTH) / CELL_WIDTH)
-			var var2 := int(abs(snapped(mouse_pos.y, CELL_WIDTH) / CELL_WIDTH))
-
+			var mouse_pos := to_local(get_global_mouse_position())
+			var var1 := int(floor((mouse_pos.x + BOARD_SIZE * CELL_WIDTH / 2.0) / CELL_WIDTH))
+			var var2 := int(floor((BOARD_SIZE * CELL_WIDTH / 2.0 - mouse_pos.y) / CELL_WIDTH))
+			
+			if var1 < 0 or var1 >= BOARD_SIZE or var2 < 0 or var2 >= BOARD_SIZE:
+				return
+			
 			if not state:
 				var piece_value: int = board[var2][var1]
 				if (white and piece_value > 0) or (not white and piece_value < 0):
@@ -129,11 +132,14 @@ func show_options() -> void:
 
 
 func show_dots() -> void:
+	for child in dots.get_children():
+		child.queue_free()
+		
 	for move in moves:
 		var holder := TEXTURE_HOLDER.instantiate()
 		dots.add_child(holder)
 		holder.texture = PIECE_MOVE
-		holder.global_position = Vector2(
+		holder.position = Vector2(
 			-BOARD_SIZE * CELL_WIDTH / 2.0 + move.y * CELL_WIDTH + CELL_WIDTH / 2.0,
 			BOARD_SIZE * CELL_WIDTH / 2.0 - move.x * CELL_WIDTH - CELL_WIDTH / 2.0
 			)
@@ -146,13 +152,13 @@ func get_moves(piece_coords: Vector2) -> Array:
 		2:
 			print("knight")
 		3:
-			print("bishop")
+			return get_bishop_moves()
 		4:
 			return get_rook_moves()
 		5:
-			print("queen")
+			return get_queen_moves()
 		6:
-			print("king")
+			return get_king_moves() 
 
 	return []
 
@@ -175,7 +181,80 @@ func get_rook_moves() -> Array:
 			pos += direction
 
 	return _moves
+	
+func get_bishop_moves() -> Array:
+	var _moves: Array = []
+	var directions = [Vector2(1, 1),Vector2(1, -1),Vector2(-1, 1),Vector2(-1, -1)]
+	
+	for direction in directions:
+		var pos = selected_piece + direction
 
+		while is_valid_position(pos):
+			if is_empty(pos):
+				_moves.append(pos)
+			elif is_enemy(pos):
+				_moves.append(pos)
+				break
+			else:
+				break
+				
+			pos += direction
+
+	return _moves
+	
+func get_queen_moves() -> Array:
+	var _moves: Array = []
+	var directions = [Vector2(0, 1),Vector2(0, -1),Vector2(1, 0),Vector2(-1, 0),Vector2(1, 1),Vector2(1, -1),Vector2(1, -1),Vector2(-1, 1)]
+	
+	for direction in directions:
+		var pos = selected_piece + direction
+
+		while is_valid_position(pos):
+			if is_empty(pos):
+				_moves.append(pos)
+			elif is_enemy(pos):
+				_moves.append(pos)
+				break
+			else:
+				break
+				
+			pos += direction
+
+	return _moves
+	
+	
+func get_king_moves() -> Array:
+	var _moves: Array = []
+	var directions = [Vector2(0, 1),Vector2(0, -1),Vector2(1, 0),Vector2(-1, 0),
+	Vector2(1, 1),Vector2(1, -1),Vector2(-1, 1),Vector2(-1, 1)]
+	
+	for direction in directions:
+		var pos = selected_piece + direction
+		
+		if is_valid_position(pos):
+			if is_empty(pos):
+				_moves.append(pos)
+			elif is_enemy(pos):
+				_moves.append(pos)
+
+	return _moves
+	
+func get_knight_moves() -> Array:
+	var _moves: Array = []
+	var directions = [Vector2(2, 1),Vector2(2, -1),Vector2(2, 0),Vector2(-2, 0),
+	Vector2(1, 2),Vector2(1, -2),Vector2(2, -1),Vector2(-1, 2)]
+	
+	for direction in directions:
+		var pos = selected_piece + direction
+		
+		if is_valid_position(pos):
+			if is_empty(pos):
+				_moves.append(pos)
+			elif is_enemy(pos):
+				_moves.append(pos)
+
+	return _moves
+	
 	
 func is_valid_position(pos: Vector2) -> bool:
 	return (
