@@ -39,7 +39,7 @@ var selected_piece: Vector2 = Vector2.ZERO
 
 func _ready() -> void:
 	board.append([4, 2, 3, 5, 6, 3, 2, 4])
-	board.append([0, 0, 0, 0, 0, 0, 0, 0])
+	board.append([1, 1, 1, 1, 1, 1, 1, 1])
 	for _i in range(4):
 		board.append([0, 0, 0, 0, 0, 0, 0, 0])
 	board.append([-1, -1, -1, -1, -1, -1, -1, -1])
@@ -148,9 +148,9 @@ func show_dots() -> void:
 func get_moves(piece_coords: Vector2) -> Array:
 	match abs(board[int(piece_coords.x)][int(piece_coords.y)]):
 		1:
-			print("pawn")
+			return get_pawn_moves()
 		2:
-			print("knight")
+			return get_knight_moves()
 		3:
 			return get_bishop_moves()
 		4:
@@ -254,6 +254,36 @@ func get_knight_moves() -> Array:
 				_moves.append(pos)
 
 	return _moves
+	
+func get_pawn_moves():
+	var _moves =[]
+	var direction
+	var is_first_move = false
+	
+	if white: direction = Vector2(1,0)
+	else : direction = Vector2(-1,0)
+	
+	if white && selected_piece.x == 1 || !white && selected_piece.x == 6 :
+		is_first_move = true
+		
+		var pos = selected_piece + direction
+		if is_empty(pos): 
+			_moves.append(pos)
+		 
+		pos = selected_piece + Vector2(direction.x , 1)
+		if is_valid_position(pos):
+			if is_enemy(pos): _moves.append(pos)
+			
+		pos = selected_piece + Vector2(direction.x, -1)
+		if is_valid_position(pos):
+			if is_enemy(pos): _moves.append(pos)
+		
+		pos = selected_piece + direction * 2
+		if is_first_move && is_empty(pos) && is_empty(selected_piece + direction):
+			_moves.append(pos)
+		
+		return  _moves
+	
 	
 	
 func is_valid_position(pos: Vector2) -> bool:
