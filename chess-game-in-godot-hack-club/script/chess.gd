@@ -8,19 +8,18 @@ const TEXTURE_HOLDER = preload("uid://rdwv1x3dht1y")
 const PIECE_MOVE = preload("uid://bnvoihkcvc0h2")
 
 
-const BLACK_BISHOP = preload("uid://cw266vtl452p7")
-const BLACK_KING = preload("uid://cht055soyuwc")
-const BLACK_KNIGHT = preload("uid://b5lqmscheh1yv")
-const BLACK_PAWN = preload("uid://ci4mrhaa3aix3")
-const BLACK_QUEEN = preload("uid://c3ggdmmmc2ag6")
-const BLACK_ROOK = preload("uid://c386ppyq6k81x")
-const WHITE_BISHOP = preload("uid://6kvyngapswbu")
-const WHITE_KING = preload("uid://cpxy8hqxkp0ct")
-const WHITE_KNIGHT = preload("uid://rx5mvbe4ogy7")
-const WHITE_PAWN = preload("uid://b1xydkholn6vn")
-const WHITE_QUEEN = preload("uid://drfnayurs416g")
-const WHITE_ROOK = preload("uid://b68ns7fdqbt1j")
-
+const BLACK_BISHOP = preload("uid://ngenkc6m2adj")
+const BLACK_KING = preload("uid://dw1qk55a32ks0")
+const BLACK_KNIGHT = preload("uid://hbchjwr3cf42")
+const BLACK_PAWN = preload("uid://m76m7cfkgqtm")
+const BLACK_QUEEN = preload("uid://cbby4dpaeb3q5")
+const BLACK_ROOK = preload("uid://bllkicjhcfi8n")
+const WHITE_BISHOP = preload("uid://ccp6ts51j1mif")
+const WHITE_KING = preload("uid://chxec7jf8byku")
+const WHITE_KNIGHT = preload("uid://c0kt21ggsnxqw")
+const WHITE_PAWN = preload("uid://b4e7kthm1bms8")
+const WHITE_QUEEN = preload("uid://d1548r6e7nfdk")
+const WHITE_ROOK = preload("uid://npl4llxptpnn")
 
 const TURN_BLACK = preload("uid://ccxmg1dkakm7y")
 const TURN_WHITE = preload("uid://b3csmyo22xx56")
@@ -35,7 +34,7 @@ var white: bool = true
 var state: bool = false 
 var moves: Array = []
 var selected_piece: Vector2 = Vector2.ZERO
-
+var promotion_square = null
 
 func _ready() -> void:
 	board.append([4, 2, 3, 5, 6, 3, 2, 4])
@@ -151,6 +150,11 @@ func delete_dots():
 func  set_move(var2, var1):
 	for i in moves:
 		if i.x == var2 && i.y == var1:
+			match board[selected_piece.x][selected_piece.y]:
+				1:
+					if i.x == 7 : promote(i)
+				-1:
+					if i.x == 0 : promote(i) 
 			board[var2][var1] = board[selected_piece.x][selected_piece.y]
 			board[selected_piece.x][selected_piece.y] = 0 
 			white = !white
@@ -331,3 +335,7 @@ func is_enemy(pos: Vector2) -> bool:
 		white and piece < 0
 		or not white and piece > 0
 	)
+
+func promote(_var : Vector2):
+	promotion_square = _var
+	
