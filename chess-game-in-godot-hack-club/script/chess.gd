@@ -37,6 +37,13 @@ var state: bool = false
 var moves: Array = []
 var selected_piece: Vector2 = Vector2.ZERO
 var promotion_square = null
+var white_king: bool =false
+var black_king: bool  = false
+var white_rook_left: bool  = false
+var white_rook_rigth: bool  = false
+var black_rook_left: bool  = false
+var black_rook_rigth: bool  = false
+
 
 func _ready() -> void:
 	board.append([4, 2, 3, 5, 6, 3, 2, 4])
@@ -167,6 +174,47 @@ func  set_move(var2, var1):
 					if i.x == 7 : promote(i)
 				-1:
 					if i.x == 0 : promote(i) 
+				4:
+					if selected_piece.x == 0 && selected_piece.y == 0:
+						white_rook_left= true
+					elif selected_piece.x == 0 && selected_piece.y == 7:
+						white_rook_rigth= true
+				-4:
+					if selected_piece.x == 7 && selected_piece.y == 0:
+						black_rook_left= true
+					elif selected_piece.x == 7 && selected_piece.y == 7:
+						black_rook_rigth= true
+				
+				6:
+					if selected_piece.x == 0 && selected_piece.y == 4:
+						white_king = true
+						if i.y == 2:
+							white_rook_left = true
+							white_rook_rigth = true
+							board[0][0] = 0 
+							board[0][3] = 4 
+							
+						elif i.y == 6:
+							white_rook_left = true
+							white_rook_rigth = true
+							board[0][7] = 0 
+							board[0][5] = 4 
+							
+				-6:
+					if selected_piece.x == 7 && selected_piece.y == 4:
+						black_king = true
+						if i.y == 2:
+							black_rook_left = true
+							black_rook_rigth = true
+							board[7][0] = 0 
+							board[7][3] = -4 
+							
+						elif i.y == 6:
+							black_rook_left = true
+							black_rook_rigth = true
+							board[7][7] = 0 
+							board[7][5] = -4 
+							
 			board[var2][var1] = board[selected_piece.x][selected_piece.y]
 			board[selected_piece.x][selected_piece.y] = 0 
 			white = !white
@@ -269,6 +317,17 @@ func get_king_moves() -> Array:
 				_moves.append(pos)
 			elif is_enemy(pos):
 				_moves.append(pos)
+	
+	if white && !white_king:
+		if !white_rook_left && is_empty(Vector2(0, 1)) && is_empty(Vector2(0, 2)) && is_empty(Vector2(0 ,3)):
+			_moves.append(Vector2(0 , 2))
+		if !white_rook_rigth && is_empty(Vector2(0, 5)) && is_empty(Vector2(0, 6)):
+			_moves.append(Vector2(0 , 6))
+	if !white && !black_king:
+		if !black_rook_left && is_empty(Vector2(7, 1)) && is_empty(Vector2(7, 2)) && is_empty(Vector2(7 ,3)):
+			_moves.append(Vector2(7 , 2))
+		if !black_rook_rigth && is_empty(Vector2(7, 5)) && is_empty(Vector2(7, 6)):
+			_moves.append(Vector2(7 , 6))
 
 	return _moves
 	
