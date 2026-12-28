@@ -27,6 +27,8 @@ const TURN_WHITE = preload("uid://b3csmyo22xx56")
 @onready var pieces: Node2D = $pieces
 @onready var dots: Node2D = $dots
 @onready var turn: Sprite2D = $turn
+@onready var white_pieces: Control = $"../CanvasLayer/white_pieces"
+@onready var black_pieces: Control = $"../CanvasLayer/black_pieces"
 
 
 var board: Array = []
@@ -44,14 +46,24 @@ func _ready() -> void:
 	board.append([-1, -1, -1, -1, -1, -1, -1, -1])
 	board.append([-4, -2, -3, -5, -6, -3, -2, -4])
 
-	print("BOARD STARTED")
-	print("Board rows: ", board.size())
-	print("Pieces node: ", pieces)
+	#print("BOARD STARTED")
+	#print("Board rows: ", board.size())
+	#print("Pieces node: ", pieces)
 
 	display_board()
 
-	print("Children created: ", pieces.get_child_count())
-
+	#print("Children created: ", pieces.get_child_count())
+	
+	var white_buttons = get_tree().get_nodes_in_group("white_pieces")
+	var black_buttons = get_tree().get_nodes_in_group("black_pieces")
+	
+	for button in white_buttons:
+		button.pressed.connect(self._on_button_pressed.bind(button))
+		
+	for button in black_buttons:
+		button.pressed.connect(self._on_button_pressed.bind(button))
+	
+	
 func display_board() -> void:
 	for child in pieces.get_children():
 		child.queue_free()
@@ -88,7 +100,7 @@ func display_board() -> void:
 		
 
 func _input(event: InputEvent) -> void:
-	if event is InputEventMouseButton and event.pressed:
+	if event is InputEventMouseButton and event.pressed &&  promotion_square == null:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if is_mouse_out():
 				return
@@ -262,7 +274,7 @@ func get_king_moves() -> Array:
 	
 func get_knight_moves() -> Array:
 	var _moves: Array = []
-	var directions = [Vector2(2, 1),Vector2(2, -1),Vector2(2, 1),Vector2(-2, -1),
+	var directions = [Vector2(2, 1),Vector2(2, -1),Vector2(-2, 1),Vector2(-2, -1),
 	Vector2(1, 2),Vector2(1, -2),Vector2(2, -1),Vector2(-1,-2)]
 	
 	for direction in directions:
@@ -338,4 +350,15 @@ func is_enemy(pos: Vector2) -> bool:
 
 func promote(_var : Vector2):
 	promotion_square = _var
-	
+	white_pieces.visible = white
+	black_pieces.visible = !white
+
+func _on_button_pressed(button):
+	if promotion_square == null:
+		return
+	var num_char = int(button.name.substr(0, 1))
+	board[promotion_square.x][promotion_square.y] = -num_char if white else num_char
+	white_pieces.visible = false
+	black_pieces.visible = false
+	promotion_square = null
+	display_board()
