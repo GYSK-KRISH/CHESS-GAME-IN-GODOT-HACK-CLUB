@@ -28,6 +28,8 @@ const CAPTURESOUND = preload("uid://dwclbe0b8xsxu")
 const CLOCKWARNINGSOUND = preload("uid://sga628rp1mj5")
 const MOVESOUND = preload("uid://c1y1k00ygosra")
 
+const END_MENU = preload("uid://jgy7bj4o45ga")
+const PAUSE_MENU = preload("uid://d0w8svmbtvrhl")
 
 @onready var pieces: Node2D = $pieces
 @onready var dots: Node2D = $dots
@@ -41,6 +43,7 @@ const MOVESOUND = preload("uid://c1y1k00ygosra")
 @onready var move_sound: AudioStreamPlayer = $"../move_sound"
 @onready var capture_sound: AudioStreamPlayer = $"../capture_sound"
 @onready var clock_warning_sound: AudioStreamPlayer = $"../clock_warning_sound"
+@onready var canvas_layer: CanvasLayer = $"../CanvasLayer"
 
 
 
@@ -81,7 +84,11 @@ func _ready() -> void:
 	#print("Pieces node: ", pieces)
 
 	display_board()
-
+	var pause_menu = PAUSE_MENU.instantiate()
+	pause_menu.name = "PauseMenu"
+	canvas_layer.add_child(pause_menu)
+	pause_menu.hide()
+	
 	#print("Children created: ", pieces.get_child_count())
 	
 	var white_buttons = get_tree().get_nodes_in_group("white_pieces")
@@ -775,7 +782,12 @@ func show_end_menu(white_wins: bool):
 	blacktimer.stop()
 	
 	var tree = get_tree()
-	tree.change_scene_to_file("res://scenes/end_menu.tscn")
+	tree.paused = false
 	
-	await tree.scene_changed
-	tree.current_scene.show_winner(white_wins)
+	tree.set_meta("white_wins", white_wins)
+	tree.change_scene_to_file("res://scenes/end_menu.tscn")
+
+
+		
+
+	

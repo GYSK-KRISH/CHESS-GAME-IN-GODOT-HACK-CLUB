@@ -100,8 +100,9 @@ grow_vertical = 2
 script = ExtResource("1_rem33")
 metadata/_edit_horizontal_guides_ = [-33.0]
 
-[node name="Panel" type="Panel" parent="." unique_id=1708926096]
-layout_mode = 1
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=511079397]
+
+[node name="Panel" type="Panel" parent="CanvasLayer" unique_id=1708926096]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -111,10 +112,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_override_styles/panel = SubResource("StyleBoxTexture_nsqeq")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=511079397]
-
 [node name="black win" type="Control" parent="CanvasLayer" unique_id=760663642]
-visible = false
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
@@ -129,7 +127,6 @@ offset_bottom = 242.0
 theme_override_styles/panel = SubResource("StyleBoxTexture_t0f0c")
 
 [node name="white win" type="Control" parent="CanvasLayer" unique_id=586879084]
-visible = false
 layout_mode = 3
 anchors_preset = 0
 offset_right = 40.0
