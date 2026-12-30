@@ -10,6 +10,11 @@
 [ext_resource type="Texture2D" uid="uid://ngenkc6m2adj" path="res://pixle art/black_bishop.png" id="7_0t2g6"]
 [ext_resource type="Texture2D" uid="uid://bllkicjhcfi8n" path="res://pixle art/black_rook.png" id="8_5emx2"]
 [ext_resource type="Texture2D" uid="uid://cbby4dpaeb3q5" path="res://pixle art/black_queen.png" id="9_wj276"]
+[ext_resource type="FontFile" uid="uid://dc04v0tmqpwnb" path="res://assets/fonts/MiniCard.ttf" id="10_ya4ey"]
+[ext_resource type="AudioStream" uid="uid://byfx4jkb1x1tg" path="res://assets/sound/backgroundmusic.mp3" id="12_eb6dy"]
+[ext_resource type="AudioStream" uid="uid://c1y1k00ygosra" path="res://assets/sound/movesound.mp3" id="13_jkv2x"]
+[ext_resource type="AudioStream" uid="uid://dwclbe0b8xsxu" path="res://assets/sound/capturesound.mp3" id="14_jbj1t"]
+[ext_resource type="AudioStream" uid="uid://sga628rp1mj5" path="res://assets/sound/clockwarningsound.mp3" id="15_muem4"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_3syl4"]
 texture = ExtResource("1_0wfyh")
@@ -41,6 +46,53 @@ texture = ExtResource("8_5emx2")
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_wjka0"]
 texture = ExtResource("9_wj276")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_ya4ey"]
+bg_color = Color(0.32850966, 0.4143698, 0.16190153, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.06653985, 0.21366236, 0.05092486, 1)
+border_blend = true
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 20
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_eb6dy"]
+bg_color = Color(0.20211151, 0.25785974, 0.09075659, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.06653985, 0.21366236, 0.05092486, 1)
+border_blend = true
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 20
+shadow_size = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_trceg"]
+bg_color = Color(0.04345823, 0.06575425, 0.010600428, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.06653985, 0.21366236, 0.05092486, 1)
+border_blend = true
+corner_radius_top_left = 20
+corner_radius_top_right = 20
+corner_radius_bottom_right = 20
+corner_radius_bottom_left = 20
+corner_detail = 20
+shadow_size = 5
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_tjis0"]
 
 [node name="main" type="Node2D" unique_id=200747228]
 
@@ -175,4 +227,89 @@ theme_override_styles/hover = SubResource("StyleBoxTexture_wjka0")
 theme_override_styles/disabled = SubResource("StyleBoxEmpty_3syl4")
 theme_override_styles/focus = SubResource("StyleBoxEmpty_t0f0c")
 
+[node name="Control" type="Control" parent="CanvasLayer" unique_id=208124543]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 0.9999999
+offset_top = 3.0
+offset_right = 1.0
+offset_bottom = 3.0
+grow_horizontal = 2
+grow_vertical = 2
+scale = Vector2(3.0199385, 2.91164)
+mouse_filter = 2
+
+[node name="Button2" type="Button" parent="CanvasLayer/Control" unique_id=576160296]
+layout_mode = 0
+offset_left = 284.44287
+offset_top = 96.509186
+offset_right = 520.4598
+offset_bottom = 124.39072
+scale = Vector2(0.24189262, 0.6666667)
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("10_ya4ey")
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_ya4ey")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_eb6dy")
+theme_override_styles/hover = SubResource("StyleBoxFlat_trceg")
+
+[node name="Button" type="Button" parent="CanvasLayer/Control" unique_id=1725760704]
+layout_mode = 0
+offset_left = 55.96141
+offset_top = 95.47884
+offset_right = 282.6347
+offset_bottom = 125.87408
+scale = Vector2(0.24189262, 0.6666667)
+size_flags_vertical = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_fonts/font = ExtResource("10_ya4ey")
+theme_override_font_sizes/font_size = 36
+theme_override_styles/normal = SubResource("StyleBoxFlat_ya4ey")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_eb6dy")
+theme_override_styles/hover = SubResource("StyleBoxFlat_trceg")
+
+[node name="whitetimer" type="Timer" parent="CanvasLayer/Control" unique_id=198078160]
+
+[node name="whitetime" type="Label" parent="CanvasLayer/Control" unique_id=1967473074]
+texture_filter = 1
+layout_mode = 1
+offset_left = 286.4297
+offset_top = 98.22646
+offset_right = 338.4297
+offset_bottom = 115.2468
+scale = Vector2(0.961517, 1.1300099)
+theme_override_fonts/font = ExtResource("10_ya4ey")
+theme_override_font_sizes/font_size = 16
+theme_override_styles/normal = SubResource("StyleBoxTexture_tjis0")
+text = "10 min"
+
+[node name="blacktimer" type="Timer" parent="CanvasLayer/Control" unique_id=993052964]
+
+[node name="blacktime" type="Label" parent="CanvasLayer/Control" unique_id=452646375]
+layout_mode = 1
+offset_left = 58.169388
+offset_top = 97.53953
+offset_right = 110.16939
+offset_bottom = 113.53953
+theme_override_fonts/font = ExtResource("10_ya4ey")
+theme_override_font_sizes/font_size = 16
+text = "10 min"
+
 [node name="board" parent="." unique_id=334916112 instance=ExtResource("1_o5qli")]
+
+[node name="background_music" type="AudioStreamPlayer" parent="." unique_id=1864016194]
+stream = ExtResource("12_eb6dy")
+autoplay = true
+parameters/looping = true
+
+[node name="move_sound" type="AudioStreamPlayer" parent="." unique_id=757761985]
+stream = ExtResource("13_jkv2x")
+
+[node name="capture_sound" type="AudioStreamPlayer" parent="." unique_id=1204121824]
+stream = ExtResource("14_jbj1t")
+
+[node name="clock_warning_sound" type="AudioStreamPlayer" parent="." unique_id=701496882]
+stream = ExtResource("15_muem4")

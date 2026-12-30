@@ -24,11 +24,24 @@ const WHITE_ROOK = preload("uid://npl4llxptpnn")
 const TURN_BLACK = preload("uid://ccxmg1dkakm7y")
 const TURN_WHITE = preload("uid://b3csmyo22xx56")
 
+const CAPTURESOUND = preload("uid://dwclbe0b8xsxu")
+const CLOCKWARNINGSOUND = preload("uid://sga628rp1mj5")
+const MOVESOUND = preload("uid://c1y1k00ygosra")
+
+
 @onready var pieces: Node2D = $pieces
 @onready var dots: Node2D = $dots
 @onready var turn: Sprite2D = $turn
 @onready var white_pieces: Control = $"../CanvasLayer/white_pieces"
 @onready var black_pieces: Control = $"../CanvasLayer/black_pieces"
+@onready var whitetimer: Timer = $"../CanvasLayer/Control/whitetimer"
+@onready var whitetime: Label = $"../CanvasLayer/Control/whitetime"
+@onready var blacktimer: Timer = $"../CanvasLayer/Control/blacktimer"
+@onready var blacktime: Label = $"../CanvasLayer/Control/blacktime"
+@onready var move_sound: AudioStreamPlayer = $"../move_sound"
+@onready var capture_sound: AudioStreamPlayer = $"../capture_sound"
+@onready var clock_warning_sound: AudioStreamPlayer = $"../clock_warning_sound"
+
 
 
 var board: Array = []
@@ -37,6 +50,7 @@ var state: bool = false
 var moves: Array = []
 var selected_piece: Vector2 = Vector2.ZERO
 var promotion_square = null
+var promotion_white = true
 var white_king: bool =false
 var black_king: bool  = false
 var white_rook_left: bool  = false
@@ -46,6 +60,13 @@ var black_rook_rigth: bool  = false
 var en_passant = null
 var white_king_pos = Vector2(0, 4)
 var black_king_pos = Vector2(7, 4)
+var fifty_move_rule = 0 
+var unique_board_moves: Array = []
+var amount_of_same: Array = []
+var white_time_left = 600
+var black_time_left = 600
+var game_over = false
+
 
 func _ready() -> void:
 	board.append([4, 2, 3, 5, 6, 3, 2, 4])
@@ -67,10 +88,24 @@ func _ready() -> void:
 	var black_buttons = get_tree().get_nodes_in_group("black_pieces")
 	
 	for button in white_buttons:
-		button.pressed.connect(self._on_button_pressed.bind(button))
+		button.pressed.connect(_on_button_pressed.bind(button))
 		
 	for button in black_buttons:
-		button.pressed.connect(self._on_button_pressed.bind(button))
+		button.pressed.connect(_on_button_pressed.bind(button))
+	
+	whitetimer.wait_time = 1.0 
+	blacktimer.wait_time = 1.0
+	
+	whitetimer.timeout.connect(_on_white_timer_timeout)
+	blacktimer.timeout.connect(_on_black_timer_timeout)
+	
+	update_timer_display()
+	whitetimer.start()
+	
+	move_sound.stream = MOVESOUND
+	capture_sound.stream = CAPTURESOUND
+	clock_warning_sound.stream = CLOCKWARNINGSOUND
+	
 	
 	
 func display_board() -> void:
@@ -109,6 +144,8 @@ func display_board() -> void:
 		
 
 func _input(event: InputEvent) -> void:
+	if game_over:
+		return
 	if event is InputEventMouseButton and event.pressed &&  promotion_square == null:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if is_mouse_out():
@@ -145,8 +182,10 @@ func is_mouse_out() -> bool:
 
 func show_options() -> void:
 	moves = get_moves(selected_piece)
+	
 	if moves.is_empty():
 		state = false
+		delete_dots()
 		return
 	show_dots()
 
@@ -166,14 +205,27 @@ func show_dots() -> void:
 func delete_dots():
 	for child in dots.get_children():
 		child.queue_free()
-
-
+		
 func  set_move(var2, var1):
+	
+	if (selected_piece.x != var2 || selected_piece.y != var1) and ((white && board[var2][var1] > 0) || (!white && board[var2][var1] < 0)):
+		selected_piece = Vector2(var2, var1)
+		show_options()
+		return
+		
 	var just_now = false
 	for i in moves:
 		if i.x == var2 && i.y == var1:
+			if board[var2][var1] == 0:
+				move_sound.play()
+			else:
+				capture_sound.play()
+			fifty_move_rule += 1
+			if is_enemy(Vector2(var2, var1)): 
+				fifty_move_rule = 0
 			match board[selected_piece.x][selected_piece.y]:
 				1:
+					fifty_move_rule = 0
 					if i.x == 7 : promote(i)
 					if i.x == 3 && selected_piece.x == 1:
 						en_passant = i 
@@ -182,6 +234,7 @@ func  set_move(var2, var1):
 						if en_passant.y == i.y && selected_piece.y != i.y && en_passant.x == selected_piece.x:
 							board[en_passant.x][en_passant.y] = 0
 				-1:
+					fifty_move_rule = 0
 					if i.x == 0 : promote(i) 
 					if i.x == 4 && selected_piece.x == 6:
 						en_passant = i 
@@ -247,11 +300,37 @@ func  set_move(var2, var1):
 			board[var2][var1] = board[selected_piece.x][selected_piece.y]
 			board[selected_piece.x][selected_piece.y] = 0 
 			white = !white
+			if white:
+				blacktimer.stop()
+				whitetimer.start()
+				
+			else:
+				whitetimer.stop()
+				blacktimer.start()
+					
+			threeflod_postion(board)
+			if is_stalemate():
+				if white && is_in_check(white_king_pos):
+					show_end_menu(false)
+					return
+				elif !white && is_in_check(black_king_pos):
+					show_end_menu(true)
+					return
 			
+				else:
+					game_over = true
+					whitetimer.stop()
+					blacktimer.stop()
+					print("STALEMATE")
 			display_board()
 			break
 	delete_dots()
 	state = false
+	
+	if fifty_move_rule >= 100:
+		print("DRAW")
+	if insuficient_material():
+		print("DRAW")
 			
 
 func get_moves(piece_coords: Vector2) -> Array:
@@ -456,6 +535,7 @@ func get_pawn_moves(piece_position : Vector2)-> Array:
 	
 #1
 	if en_passant != null and ((white and piece_position.x == 4) or (!white and piece_position.x == 3)) and abs(en_passant.y - piece_position.y) == 1:
+		@warning_ignore("confusable_local_declaration")
 		var pos = en_passant + direction
 		var temp = board[en_passant.x][en_passant.y]
 #2		
@@ -546,14 +626,24 @@ func is_enemy(pos: Vector2) -> bool:
 
 func promote(_var : Vector2):
 	promotion_square = _var
+	promotion_white = white
 	white_pieces.visible = white
 	black_pieces.visible = !white
-
+	
+	white_pieces.mouse_filter = Control.MOUSE_FILTER_STOP
+	black_pieces.mouse_filter = Control.MOUSE_FILTER_STOP
+	
 func _on_button_pressed(button):
+	
 	if promotion_square == null:
 		return
 	var num_char = int(button.name.substr(0, 1))
-	board[promotion_square.x][promotion_square.y] = -num_char if white else num_char
+	
+	if promotion_white:
+			board[promotion_square.x][promotion_square.y] = num_char
+		
+	else :
+		board[promotion_square.x][promotion_square.y] = -num_char
 	white_pieces.visible = false
 	black_pieces.visible = false
 	promotion_square = null
@@ -600,3 +690,92 @@ func is_in_check(king_pos : Vector2):
 				return true
 				
 	return false
+
+
+func is_stalemate():
+	if white:
+		for i in BOARD_SIZE:
+			for j in BOARD_SIZE:
+				if board[i][j] > 0:
+					if get_moves(Vector2(i, j )) != []:
+						return false
+						
+	else:
+		for i in BOARD_SIZE:
+			for j in BOARD_SIZE:
+				if board[i][j] < 0:
+					if get_moves(Vector2(i, j)) != []:
+						return false
+	return true
+	
+
+
+
+func insuficient_material():
+	var minor_pieces = 0
+
+	for i in BOARD_SIZE:
+		for j in BOARD_SIZE:
+			match abs(board[i][j]):
+				1, 4, 5:
+					return false
+				2, 3:
+					minor_pieces += 1
+
+	return minor_pieces <= 1
+
+
+func threeflod_postion(var1: Array):
+	@warning_ignore("shadowed_variable_base_class")
+	var position = var1.duplicate(true)
+	position.append(white)
+
+	for i in unique_board_moves.size():
+		if position == unique_board_moves[i]:
+			amount_of_same[i] += 1
+
+			if amount_of_same[i] >= 3:
+				print("DRAW")
+			return
+
+	unique_board_moves.append(position)
+	amount_of_same.append(1)
+
+func _on_white_timer_timeout():
+	white_time_left -= 1
+	update_timer_display()
+	
+	if white_time_left == 60:
+		clock_warning_sound.play()
+	
+	if white_time_left <= 0:
+		show_end_menu(false)
+		
+		
+func _on_black_timer_timeout():
+	black_time_left -= 1
+	update_timer_display()
+	
+	if black_time_left == 60:
+		clock_warning_sound.play()
+	
+	if black_time_left <= 0:
+		show_end_menu(true)
+	
+
+func update_timer_display():
+	@warning_ignore("integer_division")
+	whitetime.text = "%02d:%02d" % [int(white_time_left / 60), white_time_left % 60]
+	@warning_ignore("integer_division")
+	blacktime.text = "%02d:%02d" % [int(black_time_left / 60), black_time_left % 60]
+
+func show_end_menu(white_wins: bool):
+	game_over = true
+	whitetimer.stop()
+	blacktimer.stop()
+	
+	var tree = get_tree()
+	tree.change_scene_to_file("res://scenes/end_menu.tscn")
+	
+	await tree.scene_changed
+	tree.current_scene.show_winner(white_wins)

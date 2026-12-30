@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="CHESS GAME IN GODOT HACK CLUB"
-run/main_scene="uid://bp87oc3c2fgql"
+run/main_scene="uid://t3x3qgkog8cb"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
