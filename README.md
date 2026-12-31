@@ -1,5 +1,5 @@
 # <div align="center">   **CHESS GAME IN GODOT**
-![alt text](<assets/demo image/chess.png>)
+![alt text](assets/chess.png)
 > "A chess game built using godot with custom assets in aseprite"
 
 ```
@@ -25,14 +25,13 @@ MADE FOR : HACK CLUB SHIPMAS
 
 
 # <div align="center"> **IMAGE**
-![alt text](<assets/demo image/pic1.png>) 
-![alt text](<assets/demo image/pic2.png>)
-![alt text](<assets/demo image/pic3.png>) 
-![alt text](<assets/demo image/pic4.png>) 
-![alt text](<assets/demo image/pic5.png>) 
-![alt text](<assets/demo image/pic6.png>) 
-![alt text](<assets/demo image/pic7.png>)
-
+![alt text](assets/pic1.png) 
+![alt text](assets/pic2.png) 
+![alt text](assets/pic3.png) 
+![alt text](assets/pic4.png) 
+![alt text](assets/pic5.png) 
+![alt text](assets/pic6.png) 
+![alt text](assets/pic7.png)
 
 
 # <div align="center"> **How to run**
