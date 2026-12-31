@@ -54,6 +54,7 @@ git clone https://github.com/GYSK-KRISH/CHESS-GAME-IN-GODOT-HACK-CLUB
 ```text
 @blob -> tell me how to download aseprite
 @bamboo_dev -> youtube channel which help me core logic of chess pieces 
+@xinbing -> helping me 
 ```
 
 # <div align="center">  **Thank you all for being part of this project**
